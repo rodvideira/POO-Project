@@ -1,3 +1,4 @@
 1;Pavilhão Gimnodesportivo;Pavilhão;Campus ESTGV;100;DISPONIVEL
 2;Campo Sintético;Campo;Zona Desportiva;22;DISPONIVEL
 3;Sala de Musculação;Sala;Bloco Desportivo;15;DISPONIVEL
+4;Campo de Ténis 1;Court Ténis;Zona do Fontelo;4;DISPONIVEL

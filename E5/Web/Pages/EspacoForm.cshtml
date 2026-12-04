@@ -1,0 +1,26 @@
+@page "{id:int?}"
+@using GestaoDesportiva
+@model EspacoFormModel
+
+<h1>@(Model.Id == null ? "Adicionar espaço" : "Alterar espaço")</h1>
+<p class="text-danger">@Model.Erro</p>
+
+<form method="post">
+    <label class="form-label">Nome</label>
+    <input class="form-control mb-2" name="Nome" value="@Model.Nome" required />
+    <label class="form-label">Tipo</label>
+    <input class="form-control mb-2" name="Tipo" value="@Model.Tipo" required />
+    <label class="form-label">Localização</label>
+    <input class="form-control mb-2" name="Local" value="@Model.Local" required />
+    <label class="form-label">Capacidade máxima</label>
+    <input class="form-control mb-2" type="number" min="1" name="Capacidade" value="@Model.Capacidade" required />
+    <label class="form-label">Estado</label>
+    <select class="form-select mb-3" name="Estado">
+        @foreach (var s in Enum.GetValues<EstadoEspaco>())
+        {
+            <option value="@s" selected="@(s == Model.Estado)">@s</option>
+        }
+    </select>
+    <button class="btn btn-primary">Guardar</button>
+    <a class="btn btn-link" asp-page="/Espacos">Voltar</a>
+</form>

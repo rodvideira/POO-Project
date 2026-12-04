@@ -1,11 +1,27 @@
-﻿@page
+@page
 @model EspacosModel
 
 <h1>Espaços Desportivos</h1>
+<p class="text-danger">@Model.Erro</p>
+@if (User.IsInRole("Gestor"))
+{
+    <p><a class="btn btn-primary" asp-page="/EspacoForm">Adicionar espaço</a></p>
+}
 <table class="table">
-    <tr><th>Nome</th><th>Local</th><th>Capacidade</th><th>Estado</th></tr>
+    <tr><th>Nome</th><th>Tipo</th><th>Local</th><th>Capacidade</th><th>Estado</th><th></th></tr>
     @foreach (var e in Model.Espacos)
     {
-        <tr><td>@e.Nome</td><td>@e.Localizacao</td><td>@e.CapacidadeMaxima</td><td>@e.Estado</td></tr>
+        <tr>
+            <td>@e.Nome</td><td>@e.TipoEspaco</td><td>@e.Localizacao</td><td>@e.CapacidadeMaxima</td><td>@e.Estado</td>
+            <td>
+                @if (User.IsInRole("Gestor"))
+                {
+                    <a class="btn btn-sm btn-outline-primary" asp-page="/EspacoForm" asp-route-id="@e.Identificacao">Alterar</a>
+                    <form method="post" class="d-inline" onsubmit="return confirm('Remover este espaço?')">
+                        <button class="btn btn-sm btn-outline-danger" asp-page-handler="Remover" asp-route-id="@e.Identificacao">Remover</button>
+                    </form>
+                }
+            </td>
+        </tr>
     }
 </table>
