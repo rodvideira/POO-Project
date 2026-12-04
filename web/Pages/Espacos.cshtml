@@ -1,0 +1,11 @@
+﻿@page
+@model EspacosModel
+
+<h1>Espaços Desportivos</h1>
+<table class="table">
+    <tr><th>Nome</th><th>Local</th><th>Capacidade</th><th>Estado</th></tr>
+    @foreach (var e in Model.Espacos)
+    {
+        <tr><td>@e.Nome</td><td>@e.Localizacao</td><td>@e.CapacidadeMaxima</td><td>@e.Estado</td></tr>
+    }
+</table>

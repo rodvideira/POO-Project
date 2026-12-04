@@ -1,3 +1,4 @@
 1;GESTOR;Administrador;gestor@estgv.ipv.pt;1234
 2;CLIENTE;Sérgio Medina;sergio@estgv.ipv.pt;1234
 3;CLIENTE;rodrigo Vaz ;rodrigo@gmail.com;12345
+4;GESTOR;Rodrigo;rjvideira29@gmail.com;teste123
