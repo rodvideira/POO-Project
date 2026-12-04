@@ -1,0 +1,42 @@
+@page
+@using GestaoDesportiva
+@model ReservasModel
+
+<h1>@(User.IsInRole("Gestor") ? "Todas as reservas" : "As minhas reservas")</h1>
+<p class="text-danger">@Model.Erro</p>
+<p><a class="btn btn-primary" asp-page="/ReservaForm">Nova reserva</a></p>
+
+@if (!Model.Lista.Any())
+{
+    <p>Ainda não há reservas.</p>
+}
+else
+{
+    <table class="table">
+        <tr><th>#</th><th>Cliente</th><th>Espaço</th><th>Data</th><th>Horário</th><th>Estado</th><th></th></tr>
+        @foreach (var r in Model.Lista)
+        {
+            <tr>
+                <td>@r.Identificacao</td>
+                <td>@r.Cliente.Nome</td>
+                <td>@r.LocalReservado.Nome</td>
+                <td>@r.Data.ToString("dd/MM/yyyy")</td>
+                <td>@r.HoraInicio.ToString(@"hh\:mm") - @r.HoraFim.ToString(@"hh\:mm")</td>
+                <td>@r.Estado</td>
+                <td>
+                    @if (ServicoReservas.EstaAtiva(r))
+                    {
+                        <a class="btn btn-sm btn-outline-primary" asp-page="/ReservaForm" asp-route-id="@r.Identificacao">Alterar</a>
+                        <form method="post" class="d-inline">
+                            <button class="btn btn-sm btn-outline-danger" asp-page-handler="Cancelar" asp-route-id="@r.Identificacao">Cancelar</button>
+                            @if (User.IsInRole("Gestor") && r.Estado == EstadoReserva.PENDENTE)
+                            {
+                                <button class="btn btn-sm btn-success" asp-page-handler="Confirmar" asp-route-id="@r.Identificacao">Confirmar</button>
+                            }
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </table>
+}

@@ -22,6 +22,10 @@
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item"><a class="nav-link text-dark" asp-page="/Index">Início</a></li>
                         <li class="nav-item"><a class="nav-link text-dark" asp-page="/Espacos">Espaços</a></li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-page="/Reservas">Reservas</a></li>
+                        }
                     </ul>
                     <ul class="navbar-nav">
                         @if (User.Identity?.IsAuthenticated == true)

@@ -1,0 +1,23 @@
+@page "{id:int?}"
+@model ReservaFormModel
+
+<h1>@(Model.Id == null ? "Nova reserva" : "Alterar reserva")</h1>
+<p class="text-danger">@Model.Erro</p>
+
+<form method="post">
+    <label class="form-label">Espaço</label>
+    <select class="form-select mb-2" name="IdEspaco">
+        @foreach (var e in Model.Espacos)
+        {
+            <option value="@e.Identificacao" selected="@(e.Identificacao == Model.IdEspaco)">@e.Nome</option>
+        }
+    </select>
+    <label class="form-label">Data</label>
+    <input class="form-control mb-2" type="date" name="Data" value="@Model.Data?.ToString("yyyy-MM-dd")" required />
+    <label class="form-label">Hora de início</label>
+    <input class="form-control mb-2" type="time" name="Inicio" value="@Model.Inicio?.ToString(@"hh\:mm")" required />
+    <label class="form-label">Hora de fim</label>
+    <input class="form-control mb-3" type="time" name="Fim" value="@Model.Fim?.ToString(@"hh\:mm")" required />
+    <button class="btn btn-primary">Guardar</button>
+    <a class="btn btn-link" asp-page="/Reservas">Voltar</a>
+</form>
