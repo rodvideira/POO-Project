@@ -1,0 +1,39 @@
+
+namespace GestaoDesportiva
+{
+    public class Utilizador
+    {
+        public int Identificacao { get; private set; }
+        public string Nome { get; private set; }
+        public string Email { get; private set; }
+        public string Password { get; private set; }
+
+        public Utilizador(int id, string nome, string email, string password)
+        {
+            Identificacao = id;
+            Nome = nome;
+            Email = email;
+            Password = password;
+        }
+
+        public void Registar()
+        {
+            Console.WriteLine($"Utilizador '{Nome}' registado com sucesso (ID: {Identificacao}).");
+        }
+
+        public bool Login(string emailInserido, string passwordInserida)
+        {
+            return (Email == emailInserido && Password == passwordInserida);
+        }
+
+        public void ConsultarPerfil()
+        {
+            string tipo = (this is Gestor) ? "Gestor" : "Cliente";
+            Console.WriteLine("\n--- PERFIL DO UTILIZADOR ---");
+            Console.WriteLine($"ID: {Identificacao}");
+            Console.WriteLine($"Nome: {Nome}");
+            Console.WriteLine($"Email: {Email}");
+            Console.WriteLine($"Tipo de Conta: {tipo}");
+        }
+    }
+}
