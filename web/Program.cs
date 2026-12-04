@@ -1,4 +1,4 @@
-using GestaoDesportiva;
+﻿using GestaoDesportiva;
 
 var builder = WebApplication.CreateBuilder(args);
 
