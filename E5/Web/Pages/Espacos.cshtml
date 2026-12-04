@@ -1,4 +1,4 @@
-@page
+﻿@page
 @model EspacosModel
 
 <h1>Espaços Desportivos</h1>
@@ -8,11 +8,12 @@
     <p><a class="btn btn-primary" asp-page="/EspacoForm">Adicionar espaço</a></p>
 }
 <table class="table">
-    <tr><th>Nome</th><th>Tipo</th><th>Local</th><th>Capacidade</th><th>Estado</th><th></th></tr>
+    <tr><th>Nome</th><th>Tipo</th><th>Local</th><th>Capacidade</th><th>Estado</th><th>Equipamentos</th><th></th></tr>
     @foreach (var e in Model.Espacos)
     {
         <tr>
             <td>@e.Nome</td><td>@e.TipoEspaco</td><td>@e.Localizacao</td><td>@e.CapacidadeMaxima</td><td>@e.Estado</td>
+            <td>@string.Join(", ", e.Equipamentos.Select(q => $"{q.Nome} ({q.QuantidadeDisponivel})"))</td>
             <td>
                 @if (User.IsInRole("Gestor"))
                 {

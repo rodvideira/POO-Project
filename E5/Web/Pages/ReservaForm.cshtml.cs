@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using GestaoDesportiva;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,6 +12,7 @@ public class ReservaFormModel(RepositorioDados repo) : PageModel
     [BindProperty] public DateTime? Data { get; set; }
     [BindProperty] public TimeSpan? Inicio { get; set; }
     [BindProperty] public TimeSpan? Fim { get; set; }
+    [BindProperty] public Dictionary<int, int?> Qtd { get; set; } = new();
 
     public string Erro { get; private set; } = "";
     public List<Espaco> Espacos => repo.Espacos.Where(e => e.Estado == EstadoEspaco.DISPONIVEL).ToList();
@@ -26,6 +27,7 @@ public class ReservaFormModel(RepositorioDados repo) : PageModel
         Data = r.Data;
         Inicio = r.HoraInicio;
         Fim = r.HoraFim;
+        Qtd = r.Material.ToDictionary(m => m.Key, m => (int?)m.Value);
         return Page();
     }
 
@@ -37,17 +39,19 @@ public class ReservaFormModel(RepositorioDados repo) : PageModel
             if (!ModelState.IsValid || Data == null || Inicio == null || Fim == null)
                 throw new ReservaException("Dados inválidos.");
 
+            var pedido = Qtd.ToDictionary(q => q.Key, q => q.Value ?? 0);
+
             if (Id == null)
             {
                 string? meuId = User.FindFirstValue(ClaimTypes.NameIdentifier);
                 Utilizador cliente = repo.Utilizadores.FirstOrDefault(u => u.Identificacao.ToString() == meuId)
                     ?? throw new ReservaException("Utilizador inexistente. Volte a iniciar sessão.");
-                ServicoReservas.Criar(repo, cliente, IdEspaco, Data.Value, Inicio.Value, Fim.Value);
+                ServicoReservas.Criar(repo, cliente, IdEspaco, Data.Value, Inicio.Value, Fim.Value, pedido);
             }
             else
             {
                 Reserva reserva = Procurar() ?? throw new ReservaException("Reserva inexistente.");
-                ServicoReservas.Alterar(repo, reserva, IdEspaco, Data.Value, Inicio.Value, Fim.Value);
+                ServicoReservas.Alterar(repo, reserva, IdEspaco, Data.Value, Inicio.Value, Fim.Value, pedido);
             }
             return RedirectToPage("/Reservas");
         }

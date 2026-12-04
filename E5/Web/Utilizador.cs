@@ -1,4 +1,4 @@
-
+﻿
 namespace GestaoDesportiva
 {
     public class Utilizador
@@ -19,6 +19,14 @@ namespace GestaoDesportiva
         public void Registar()
         {
             Console.WriteLine($"Utilizador '{Nome}' registado com sucesso (ID: {Identificacao}).");
+        }
+
+        // Altera os dados do perfil; a password só muda se for indicada uma nova
+        public void AtualizarPerfil(string nome, string email, string? novaPassword)
+        {
+            Nome = nome;
+            Email = email;
+            if (!string.IsNullOrWhiteSpace(novaPassword)) Password = novaPassword;
         }
 
         public bool Login(string emailInserido, string passwordInserida)

@@ -1,4 +1,4 @@
-@page "{id:int?}"
+﻿@page "{id:int?}"
 @model ReservaFormModel
 
 <h1>@(Model.Id == null ? "Nova reserva" : "Alterar reserva")</h1>
@@ -6,12 +6,35 @@
 
 <form method="post">
     <label class="form-label">Espaço</label>
-    <select class="form-select mb-2" name="IdEspaco">
+    <select class="form-select mb-2" name="IdEspaco" id="espaco">
         @foreach (var e in Model.Espacos)
         {
             <option value="@e.Identificacao" selected="@(e.Identificacao == Model.IdEspaco)">@e.Nome</option>
         }
     </select>
+
+    <div class="mb-3">
+        <label class="form-label">Material (opcional)</label>
+        @foreach (var e in Model.Espacos)
+        {
+            <fieldset class="material border rounded p-2" data-espaco="@e.Identificacao">
+                @if (!e.Equipamentos.Any(q => q.Estado == "Operacional"))
+                {
+                    <span class="text-muted">Este espaço não tem material disponível.</span>
+                }
+                @foreach (var q in e.Equipamentos.Where(q => q.Estado == "Operacional"))
+                {
+                    <div class="row mb-1 align-items-center">
+                        <div class="col-8">@q.Nome (máx. @q.QuantidadeDisponivel)</div>
+                        <div class="col-4">
+                            <input class="form-control" type="number" min="0" max="@q.QuantidadeDisponivel"
+                                   name="Qtd[@q.Identificacao]" value="@(Model.Qtd.GetValueOrDefault(q.Identificacao) ?? 0)" />
+                        </div>
+                    </div>
+                }
+            </fieldset>
+        }
+    </div>
     <label class="form-label">Data</label>
     <input class="form-control mb-2" type="date" name="Data" value="@Model.Data?.ToString("yyyy-MM-dd")" required />
     <label class="form-label">Hora de início</label>
@@ -21,3 +44,19 @@
     <button class="btn btn-primary">Guardar</button>
     <a class="btn btn-link" asp-page="/Reservas">Voltar</a>
 </form>
+
+@section Scripts {
+    <script>
+        // Mostra só o material do espaço escolhido (os campos escondidos não são enviados)
+        const espaco = document.getElementById('espaco');
+        function mostrarMaterial() {
+            document.querySelectorAll('.material').forEach(f => {
+                const ativo = f.dataset.espaco === espaco.value;
+                f.hidden = !ativo;
+                f.disabled = !ativo;
+            });
+        }
+        espaco.addEventListener('change', mostrarMaterial);
+        mostrarMaterial();
+    </script>
+}

@@ -1,4 +1,5 @@
-using System;
+﻿using System;
+using System.Collections.Generic;
 
 namespace GestaoDesportiva
 {
@@ -14,6 +15,9 @@ namespace GestaoDesportiva
 
         public Utilizador Cliente { get; set; }
         public Espaco LocalReservado { get; set; }
+
+        // Material pedido: id do equipamento -> quantidade
+        public Dictionary<int, int> Material { get; set; } = new Dictionary<int, int>();
 
         public Reserva(int id, DateTime data, TimeSpan inicio, TimeSpan fim, Utilizador cliente, Espaco local)
         {

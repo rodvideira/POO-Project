@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 
@@ -38,7 +38,9 @@ namespace GestaoDesportiva
             {
                 foreach (Equipamento eq in equipamentos)
                 {
-                    sw.WriteLine($"{eq.Identificacao};{eq.Nome};{eq.QuantidadeDisponivel};{eq.Estado}");
+                    // Último campo: id do espaço associado (0 = nenhum)
+                    int idEsp = espacos.Find(e => e.Equipamentos.Contains(eq))?.Identificacao ?? 0;
+                    sw.WriteLine($"{eq.Identificacao};{eq.Nome};{eq.QuantidadeDisponivel};{eq.Estado};{idEsp}");
                 }
             }
 
@@ -46,7 +48,8 @@ namespace GestaoDesportiva
             {
                 foreach (Reserva r in reservas)
                 {
-                    sw.WriteLine($"{r.Identificacao};{r.Data:yyyy-MM-dd};{r.HoraInicio};{r.HoraFim};{r.Estado};{r.Cliente.Identificacao};{r.LocalReservado.Identificacao}");
+                    string material = string.Join(",", r.Material.Select(m => $"{m.Key}:{m.Value}"));
+                    sw.WriteLine($"{r.Identificacao};{r.Data:yyyy-MM-dd};{r.HoraInicio};{r.HoraFim};{r.Estado};{r.Cliente.Identificacao};{r.LocalReservado.Identificacao};{material}");
                 }
             }
         }
@@ -111,7 +114,10 @@ namespace GestaoDesportiva
                     {
                         if (string.IsNullOrWhiteSpace(linha)) continue;
                         string[] dados = linha.Split(';');
-                        equipamentos.Add(new Equipamento(int.Parse(dados[0]), dados[1], int.Parse(dados[2]), dados[3]));
+                        Equipamento novo = new Equipamento(int.Parse(dados[0]), dados[1], int.Parse(dados[2]), dados[3]);
+                        equipamentos.Add(novo);
+                        if (dados.Length > 4)
+                            espacos.Find(e => e.Identificacao == int.Parse(dados[4]))?.Equipamentos.Add(novo);
                     }
                 }
             }
@@ -150,6 +156,14 @@ namespace GestaoDesportiva
                         {
                             Reserva res = new Reserva(id, data, inicio, fim, cliente, espaco);
                             res.Estado = estado;
+                            if (dados.Length > 7)
+                            {
+                                foreach (string par in dados[7].Split(',', StringSplitOptions.RemoveEmptyEntries))
+                                {
+                                    string[] m = par.Split(':');
+                                    res.Material[int.Parse(m[0])] = int.Parse(m[1]);
+                                }
+                            }
                             reservas.Add(res);
                         }
                     }

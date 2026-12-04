@@ -1,0 +1,21 @@
+@page
+@model EquipamentosModel
+
+<h1>Equipamentos</h1>
+<p class="text-danger">@Model.Erro</p>
+<p><a class="btn btn-primary" asp-page="/EquipamentoForm">Adicionar equipamento</a></p>
+<table class="table">
+    <tr><th>Nome</th><th>Quantidade</th><th>Estado</th><th>Espaço</th><th></th></tr>
+    @foreach (var q in Model.Lista)
+    {
+        <tr>
+            <td>@q.Nome</td><td>@q.QuantidadeDisponivel</td><td>@q.Estado</td><td>@Model.NomeEspaco(q)</td>
+            <td>
+                <a class="btn btn-sm btn-outline-primary" asp-page="/EquipamentoForm" asp-route-id="@q.Identificacao">Alterar</a>
+                <form method="post" class="d-inline" onsubmit="return confirm('Remover este equipamento?')">
+                    <button class="btn btn-sm btn-outline-danger" asp-page-handler="Remover" asp-route-id="@q.Identificacao">Remover</button>
+                </form>
+            </td>
+        </tr>
+    }
+</table>

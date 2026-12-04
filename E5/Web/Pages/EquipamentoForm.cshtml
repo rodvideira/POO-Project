@@ -1,0 +1,30 @@
+@page "{id:int?}"
+@using GestaoDesportiva
+@model EquipamentoFormModel
+
+<h1>@(Model.Id == null ? "Adicionar equipamento" : "Alterar equipamento")</h1>
+<p class="text-danger">@Model.Erro</p>
+
+<form method="post">
+    <label class="form-label">Nome</label>
+    <input class="form-control mb-2" name="Nome" value="@Model.Nome" required />
+    <label class="form-label">Quantidade disponível</label>
+    <input class="form-control mb-2" type="number" min="0" name="Quantidade" value="@Model.Quantidade" required />
+    <label class="form-label">Estado</label>
+    <select class="form-select mb-2" name="Estado">
+        @foreach (var s in ServicoEquipamentos.Estados)
+        {
+            <option value="@s" selected="@(s == Model.Estado)">@s</option>
+        }
+    </select>
+    <label class="form-label">Espaço associado</label>
+    <select class="form-select mb-3" name="IdEspaco">
+        <option value="0">Nenhum</option>
+        @foreach (var e in Model.Espacos)
+        {
+            <option value="@e.Identificacao" selected="@(e.Identificacao == Model.IdEspaco)">@e.Nome</option>
+        }
+    </select>
+    <button class="btn btn-primary">Guardar</button>
+    <a class="btn btn-link" asp-page="/Equipamentos">Voltar</a>
+</form>

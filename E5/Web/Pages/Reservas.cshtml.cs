@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using GestaoDesportiva;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,6 +11,9 @@ public class ReservasModel(RepositorioDados repo) : PageModel
     public List<Reserva> Lista { get; private set; } = new();
 
     public void OnGet() => Carregar();
+
+    public string NomeMaterial(int id) =>
+        repo.Equipamentos.FirstOrDefault(e => e.Identificacao == id)?.Nome ?? "?";
 
     public IActionResult OnPostCancelar(int id) =>
         Executar(id, r => ServicoReservas.Cancelar(repo, r));

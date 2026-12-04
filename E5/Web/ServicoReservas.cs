@@ -1,4 +1,4 @@
-namespace GestaoDesportiva
+﻿namespace GestaoDesportiva
 {
     // Exceção própria para erros nas regras das reservas
     public class ReservaException : Exception
@@ -38,19 +38,20 @@ namespace GestaoDesportiva
         }
 
         public static void Criar(RepositorioDados repo, Utilizador cliente, int idEspaco,
-            DateTime data, TimeSpan inicio, TimeSpan fim)
+            DateTime data, TimeSpan inicio, TimeSpan fim, Dictionary<int, int> pedido)
         {
             lock (Trinco)
             {
                 Espaco espaco = Validar(repo, idEspaco, data, inicio, fim, null);
+                var material = ValidarMaterial(espaco, pedido);
                 int id = repo.Reservas.Select(r => r.Identificacao).DefaultIfEmpty(0).Max() + 1;
-                repo.Reservas.Add(new Reserva(id, data.Date, inicio, fim, cliente, espaco));
+                repo.Reservas.Add(new Reserva(id, data.Date, inicio, fim, cliente, espaco) { Material = material });
                 repo.Guardar();
             }
         }
 
         public static void Alterar(RepositorioDados repo, Reserva reserva, int idEspaco,
-            DateTime data, TimeSpan inicio, TimeSpan fim)
+            DateTime data, TimeSpan inicio, TimeSpan fim, Dictionary<int, int> pedido)
         {
             lock (Trinco)
             {
@@ -58,6 +59,7 @@ namespace GestaoDesportiva
                     throw new ReservaException("Esta reserva já não pode ser alterada.");
 
                 Espaco espaco = Validar(repo, idEspaco, data, inicio, fim, reserva);
+                reserva.Material = ValidarMaterial(espaco, pedido);
                 reserva.LocalReservado = espaco;
                 reserva.TipoEspaco = espaco;
                 reserva.Data = data.Date;
@@ -88,6 +90,25 @@ namespace GestaoDesportiva
                 reserva.Estado = EstadoReserva.CONFIRMADA;
                 repo.Guardar();
             }
+        }
+
+        // Só aceita material operacional do espaço escolhido e dentro da quantidade existente.
+        // Como não há reservas sobrepostas no mesmo espaço, o limite é a quantidade do equipamento.
+        private static Dictionary<int, int> ValidarMaterial(Espaco espaco, Dictionary<int, int> pedido)
+        {
+            var material = new Dictionary<int, int>();
+            foreach (var (id, quantidade) in pedido)
+            {
+                if (quantidade == 0) continue;
+                Equipamento eq = espaco.Equipamentos.FirstOrDefault(e => e.Identificacao == id)
+                    ?? throw new ReservaException("Esse material não pertence ao espaço escolhido.");
+                if (eq.Estado != "Operacional")
+                    throw new ReservaException($"{eq.Nome} não está operacional.");
+                if (quantidade < 0 || quantidade > eq.QuantidadeDisponivel)
+                    throw new ReservaException($"Quantidade inválida de {eq.Nome} (máximo {eq.QuantidadeDisponivel}).");
+                material[id] = quantidade;
+            }
+            return material;
         }
 
         private static Espaco Validar(RepositorioDados repo, int idEspaco, DateTime data,

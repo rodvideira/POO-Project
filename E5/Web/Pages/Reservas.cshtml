@@ -1,4 +1,4 @@
-@page
+﻿@page
 @using GestaoDesportiva
 @model ReservasModel
 
@@ -13,7 +13,7 @@
 else
 {
     <table class="table">
-        <tr><th>#</th><th>Cliente</th><th>Espaço</th><th>Data</th><th>Horário</th><th>Estado</th><th></th></tr>
+        <tr><th>#</th><th>Cliente</th><th>Espaço</th><th>Data</th><th>Horário</th><th>Material</th><th>Estado</th><th></th></tr>
         @foreach (var r in Model.Lista)
         {
             <tr>
@@ -22,6 +22,7 @@ else
                 <td>@r.LocalReservado.Nome</td>
                 <td>@r.Data.ToString("dd/MM/yyyy")</td>
                 <td>@r.HoraInicio.ToString(@"hh\:mm") - @r.HoraFim.ToString(@"hh\:mm")</td>
+                <td>@string.Join(", ", r.Material.Select(m => $"{m.Value}x {Model.NomeMaterial(m.Key)}"))</td>
                 <td>@r.Estado</td>
                 <td>
                     @if (ServicoReservas.EstaAtiva(r))

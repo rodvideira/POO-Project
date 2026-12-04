@@ -1,3 +1,4 @@
-1;Bolas de Futsal;10;Operacional
-2;Coletes de Treino;25;Operacional
-3;Redes de Voleibol;4;Operacional
+1;Bolas de Futsal;5;Operacional;1
+2;Coletes de Treino;25;Operacional;0
+3;Redes de Voleibol;4;Avariado;0
+4;Raquete Ténis;4;Operacional;4
