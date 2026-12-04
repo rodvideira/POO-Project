@@ -1,0 +1,10 @@
+@page
+@model LoginModel
+
+<h1>Iniciar sessão</h1>
+<p class="text-danger">@Model.Erro</p>
+<form method="post">
+    <input class="form-control mb-2" type="email" name="email" placeholder="Email" required />
+    <input class="form-control mb-2" type="password" name="password" placeholder="Password" required />
+    <button class="btn btn-primary">Entrar</button>
+</form>
