@@ -15,6 +15,8 @@
 
     <div class="mb-3">
         <label class="form-label">Material (opcional)</label>
+        @* Garante que o campo Qtd é sempre enviado, mesmo em espaços sem material *@
+        <input type="hidden" name="Qtd[0]" value="0" />
         @foreach (var e in Model.Espacos)
         {
             <fieldset class="material border rounded p-2" data-espaco="@e.Identificacao">
@@ -38,12 +40,34 @@
     <label class="form-label">Data</label>
     <input class="form-control mb-2" type="date" name="Data" value="@Model.Data?.ToString("yyyy-MM-dd")" required />
     <label class="form-label">Hora de início</label>
-    <input class="form-control mb-2" type="time" name="Inicio" value="@Model.Inicio?.ToString(@"hh\:mm")" required />
+    <select class="form-select mb-2" name="Inicio" required>
+        <option value="">--:--</option>
+        @foreach (var h in Horas(Model.Inicio))
+        {
+            <option value="@h.ToString(@"hh\:mm")" selected="@(h == Model.Inicio)">@h.ToString(@"hh\:mm")</option>
+        }
+    </select>
     <label class="form-label">Hora de fim</label>
-    <input class="form-control mb-3" type="time" name="Fim" value="@Model.Fim?.ToString(@"hh\:mm")" required />
+    <select class="form-select mb-3" name="Fim" required>
+        <option value="">--:--</option>
+        @foreach (var h in Horas(Model.Fim))
+        {
+            <option value="@h.ToString(@"hh\:mm")" selected="@(h == Model.Fim)">@h.ToString(@"hh\:mm")</option>
+        }
+    </select>
     <button class="btn btn-primary">Guardar</button>
     <a class="btn btn-link" asp-page="/Reservas">Voltar</a>
 </form>
+
+@functions {
+    // Horas em formato 24h, de 30 em 30 minutos (mantém a hora atual da reserva, se for outra)
+    static IEnumerable<TimeSpan> Horas(TimeSpan? atual)
+    {
+        var horas = Enumerable.Range(0, 48).Select(i => TimeSpan.FromMinutes(i * 30));
+        if (atual != null) horas = horas.Append(atual.Value);
+        return horas.Distinct().OrderBy(h => h);
+    }
+}
 
 @section Scripts {
     <script>

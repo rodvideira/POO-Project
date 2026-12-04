@@ -1,10 +1,23 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Início";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="text-center py-5">
+    <h1 class="display-4">Gestão Desportiva</h1>
+    <p class="lead">Sistema de Gestão de Reservas de Espaços Desportivos</p>
+    <p class="text-muted">Projeto de Programação Orientada a Objetos · ESTGV</p>
+
+    <a class="btn btn-primary me-2" asp-page="/Espacos">Ver espaços</a>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a class="btn btn-outline-primary" asp-page="/ReservaForm">Fazer reserva</a>
+    }
+    else
+    {
+        <a class="btn btn-outline-primary" asp-page="/Login">Entrar</a>
+    }
+
+    <p class="mt-5 mb-0">Projeto realizado por <strong>Rodrigo Videira</strong>, <strong>Sérgio Medina</strong> e <strong>Rodrigo Vaz</strong></p>
 </div>
