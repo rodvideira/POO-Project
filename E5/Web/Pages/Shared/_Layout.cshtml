@@ -25,6 +25,10 @@
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item"><a class="nav-link text-dark" asp-page="/Reservas">Reservas</a></li>
+                            @if (User.IsInRole("Gestor"))
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark" asp-page="/Relatorios">Relatórios</a></li>
+                            }
                         }
                     </ul>
                     <ul class="navbar-nav">

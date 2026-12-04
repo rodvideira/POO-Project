@@ -1,0 +1,45 @@
+@page
+@using GestaoDesportiva
+@using System.Globalization
+@model RelatoriosModel
+
+<h1>Relatórios</h1>
+<p class="text-danger">@Model.Erro</p>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-auto"><label class="form-label">De</label>
+        <input class="form-control" type="date" name="De" value="@Model.De?.ToString("yyyy-MM-dd")" /></div>
+    <div class="col-auto"><label class="form-label">Até</label>
+        <input class="form-control" type="date" name="Ate" value="@Model.Ate?.ToString("yyyy-MM-dd")" /></div>
+    <div class="col-auto align-self-end"><button class="btn btn-primary">Filtrar</button></div>
+</form>
+
+<p>Total de reservas (todas): <strong>@Model.TotalGeral</strong></p>
+<p>Reservas no período: <strong>@Model.NoPeriodo.Count</strong></p>
+
+<h2 class="h4 mt-4">Reservas no período por estado</h2>
+<table class="table">
+    <tr><th>Estado</th><th>Reservas</th></tr>
+    @foreach (var s in Enum.GetValues<EstadoReserva>())
+    {
+        <tr><td>@s</td><td>@Model.NoPeriodo.Count(r => r.Estado == s)</td></tr>
+    }
+</table>
+
+<h2 class="h4 mt-4">Reservas por espaço (mais utilizados primeiro)</h2>
+<table class="table align-middle">
+    <tr><th>Espaço</th><th>Reservas</th><th>Horas utilizadas</th><th style="width:40%">Taxa de ocupação</th></tr>
+    @foreach (var l in Model.Linhas)
+    {
+        <tr>
+            <td>@l.Nome</td><td>@l.Reservas</td><td>@l.Horas.ToString("0.#")</td>
+            <td>
+                @l.Ocupacao.ToString("0.0")%
+                <div class="progress">
+                    <div class="progress-bar" style="width:@l.Ocupacao.ToString("0.##", CultureInfo.InvariantCulture)%"></div>
+                </div>
+            </td>
+        </tr>
+    }
+</table>
+<p class="text-muted">Horas e ocupação contam reservas confirmadas ou concluídas, no horário das 08:00 às 23:00.</p>
