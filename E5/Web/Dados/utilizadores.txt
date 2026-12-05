@@ -1,4 +1,4 @@
-1;GESTOR;Administrador;gestor@estgv.ipv.pt;1234
-2;CLIENTE;Sérgio Medina;sergio@estgv.ipv.pt;1234
-3;CLIENTE;rodrigo Vaz ;rodrigo@gmail.com;12345
-4;CLIENTE;Rodrigo;rjvideira29@gmail.com;teste123
+1;GESTOR;Administrador;gestor@estgv.ipv.pt;PBKDF2$qfGgEpN7JvNS/WnJp2M+fw==$UADf2jEK1SO/nGVaDQ+h8zC0797fcutyCFSnxlwdXFE=
+2;CLIENTE;Sérgio Medina;sergio@estgv.ipv.pt;PBKDF2$0md2nnK/6DR1jrPm5OmiQw==$fibDkqbQXOMRsNLlK3Al0VwM8zqJxhZvLhpZM0hlP9o=
+3;CLIENTE;rodrigo Vaz ;rodrigo@gmail.com;PBKDF2$wmWhLH5CWFnnp8yZ4u4O5A==$X2kowLaNcz1gCIMfIlKgJ65EDW82EcUC/9HMsdt+n1c=
+4;CLIENTE;Rodrigo;rjvideira29@gmail.com;PBKDF2$9kiyOJVBeT9ZvscpLVooOg==$hETUr84bU93JwZ+85NUu0unHNSfIwt9GpHjGgLg67qQ=

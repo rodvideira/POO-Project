@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace GestaoDesportiva
@@ -34,11 +34,6 @@ namespace GestaoDesportiva
                 Equipamentos.Add(new Equipamento(1, "Bolas de Futsal", 10, "Operacional"));
                 Equipamentos.Add(new Equipamento(2, "Coletes de Treino", 25, "Operacional"));
                 Equipamentos.Add(new Equipamento(3, "Redes de Voleibol", 4, "Operacional"));
-            }
-
-            if (Reservas.Count == 0)
-            {
-                Reservas.Add(new Reserva(1, DateTime.Today.AddDays(1), new TimeSpan(14, 0, 0), new TimeSpan(16, 0, 0), Utilizadores[1], Espacos[0]));
             }
 
             Guardar();

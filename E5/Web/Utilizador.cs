@@ -13,7 +13,8 @@ namespace GestaoDesportiva
             Identificacao = id;
             Nome = nome;
             Email = email;
-            Password = password;
+            // Passwords ainda em texto simples (ficheiros antigos) são convertidas em hash
+            Password = Passwords.EstaProtegida(password) ? password : Passwords.Gerar(password);
         }
 
         public void Registar()
@@ -26,12 +27,12 @@ namespace GestaoDesportiva
         {
             Nome = nome;
             Email = email;
-            if (!string.IsNullOrWhiteSpace(novaPassword)) Password = novaPassword;
+            if (!string.IsNullOrWhiteSpace(novaPassword)) Password = Passwords.Gerar(novaPassword);
         }
 
         public bool Login(string emailInserido, string passwordInserida)
         {
-            return (Email == emailInserido && Password == passwordInserida);
+            return Email == emailInserido && Passwords.Verificar(passwordInserida, Password);
         }
 
         public void ConsultarPerfil()

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 
 namespace GestaoDesportiva
@@ -68,107 +69,109 @@ namespace GestaoDesportiva
             equipamentos.Clear();
             reservas.Clear();
 
-            string fichUtilizadores = Path.Combine(pastaDados, "utilizadores.txt");
-            if (File.Exists(fichUtilizadores))
+            LerFicheiro("utilizadores.txt", dados =>
             {
-                using (StreamReader sr = new StreamReader(fichUtilizadores))
+                int id = int.Parse(dados[0]);
+                Exigir(utilizadores.All(u => u.Identificacao != id), "identificação repetida");
+                Exigir(dados[1] == "GESTOR" || dados[1] == "CLIENTE", "tipo de utilizador desconhecido");
+                Exigir(dados[4].Length > 0, "password vazia");
+                utilizadores.Add(dados[1] == "GESTOR"
+                    ? new Gestor(id, dados[2], dados[3], dados[4])
+                    : new Utilizador(id, dados[2], dados[3], dados[4]));
+            });
+
+            LerFicheiro("espacos.txt", dados =>
+            {
+                int id = int.Parse(dados[0]);
+                Exigir(espacos.All(e => e.Identificacao != id), "identificação repetida");
+                Espaco esp = new Espaco(id, dados[1], dados[2], dados[3], int.Parse(dados[4]));
+                esp.Estado = LerEstado<EstadoEspaco>(dados[5]);
+                espacos.Add(esp);
+            });
+
+            LerFicheiro("equipamentos.txt", dados =>
+            {
+                int id = int.Parse(dados[0]);
+                Exigir(equipamentos.All(e => e.Identificacao != id), "identificação repetida");
+                Equipamento novo = new Equipamento(id, dados[1], int.Parse(dados[2]), dados[3]);
+                int idEspaco = dados.Length > 4 ? int.Parse(dados[4]) : 0;
+                equipamentos.Add(novo);
+                espacos.Find(e => e.Identificacao == idEspaco)?.Equipamentos.Add(novo);
+            });
+
+            LerFicheiro("reservas.txt", dados =>
+            {
+                int id = int.Parse(dados[0]);
+                Exigir(reservas.All(r => r.Identificacao != id), "identificação repetida");
+                DateTime data = DateTime.ParseExact(dados[1], "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                TimeSpan inicio = TimeSpan.Parse(dados[2], CultureInfo.InvariantCulture);
+                TimeSpan fim = TimeSpan.Parse(dados[3], CultureInfo.InvariantCulture);
+                Exigir(fim > inicio, "horário inválido");
+
+                Utilizador? cliente = utilizadores.Find(u => u.Identificacao == int.Parse(dados[5]));
+                Espaco? espaco = espacos.Find(e => e.Identificacao == int.Parse(dados[6]));
+                Exigir(cliente != null && espaco != null, "utilizador ou espaço inexistente");
+
+                Reserva res = new Reserva(id, data, inicio, fim, cliente!, espaco!);
+                res.Estado = LerEstado<EstadoReserva>(dados[4]);
+                if (dados.Length > 7)
                 {
-                    string? linha;
-                    while ((linha = sr.ReadLine()) != null)
+                    foreach (string par in dados[7].Split(',', StringSplitOptions.RemoveEmptyEntries))
                     {
-                        if (string.IsNullOrWhiteSpace(linha)) continue;
-                        string[] dados = linha.Split(';');
-                        int id = int.Parse(dados[0]);
-                        if (dados[1] == "GESTOR")
-                            utilizadores.Add(new Gestor(id, dados[2], dados[3], dados[4]));
-                        else
-                            utilizadores.Add(new Utilizador(id, dados[2], dados[3], dados[4]));
+                        string[] m = par.Split(':');
+                        res.Material[int.Parse(m[0])] = int.Parse(m[1]);
                     }
+                }
+                reservas.Add(res);
+            });
+        }
+
+        // Lê um ficheiro linha a linha. Uma linha inválida é ignorada (e registada)
+        // e o ficheiro original é copiado, para não se perderem dados ao guardar.
+        private void LerFicheiro(string nome, Action<string[]> tratarLinha)
+        {
+            string caminho = Path.Combine(pastaDados, nome);
+            if (!File.Exists(caminho))
+            {
+                Console.WriteLine($"Aviso: o ficheiro {nome} não existe. Será criado.");
+                return;
+            }
+
+            bool comErros = false;
+            int numero = 0;
+            foreach (string linha in File.ReadAllLines(caminho))
+            {
+                numero++;
+                if (string.IsNullOrWhiteSpace(linha)) continue;
+                try
+                {
+                    tratarLinha(linha.Split(';'));
+                }
+                catch (Exception ex) when (ex is FormatException || ex is OverflowException ||
+                    ex is IndexOutOfRangeException || ex is InvalidDataException)
+                {
+                    comErros = true;
+                    Console.WriteLine($"Aviso: {nome}, linha {numero} ignorada ({ex.Message}).");
                 }
             }
 
-            string fichEspacos = Path.Combine(pastaDados, "espacos.txt");
-            if (File.Exists(fichEspacos))
+            if (comErros)
             {
-                using (StreamReader sr = new StreamReader(fichEspacos))
-                {
-                    string? linha;
-                    while ((linha = sr.ReadLine()) != null)
-                    {
-                        if (string.IsNullOrWhiteSpace(linha)) continue;
-                        string[] dados = linha.Split(';');
-                        Espaco esp = new Espaco(int.Parse(dados[0]), dados[1], dados[2], dados[3], int.Parse(dados[4]));
-                        esp.Estado = Enum.Parse<EstadoEspaco>(dados[5]);
-                        espacos.Add(esp);
-                    }
-                }
+                string copia = $"{caminho}.{DateTime.Now:yyyyMMdd-HHmmss}.corrompido";
+                File.Copy(caminho, copia, true);
+                Console.WriteLine($"Aviso: cópia do ficheiro original guardada em {copia}.");
             }
+        }
 
-            string fichEquipamentos = Path.Combine(pastaDados, "equipamentos.txt");
-            if (File.Exists(fichEquipamentos))
-            {
-                using (StreamReader sr = new StreamReader(fichEquipamentos))
-                {
-                    string? linha;
-                    while ((linha = sr.ReadLine()) != null)
-                    {
-                        if (string.IsNullOrWhiteSpace(linha)) continue;
-                        string[] dados = linha.Split(';');
-                        Equipamento novo = new Equipamento(int.Parse(dados[0]), dados[1], int.Parse(dados[2]), dados[3]);
-                        equipamentos.Add(novo);
-                        if (dados.Length > 4)
-                            espacos.Find(e => e.Identificacao == int.Parse(dados[4]))?.Equipamentos.Add(novo);
-                    }
-                }
-            }
+        private static void Exigir(bool condicao, string mensagem)
+        {
+            if (!condicao) throw new InvalidDataException(mensagem);
+        }
 
-            string fichReservas = Path.Combine(pastaDados, "reservas.txt");
-            if (File.Exists(fichReservas))
-            {
-                using (StreamReader sr = new StreamReader(fichReservas))
-                {
-                    string? linha;
-                    while ((linha = sr.ReadLine()) != null)
-                    {
-                        if (string.IsNullOrWhiteSpace(linha)) continue;
-                        string[] dados = linha.Split(';');
-                        int id = int.Parse(dados[0]);
-                        DateTime data = DateTime.Parse(dados[1]);
-                        TimeSpan inicio = TimeSpan.Parse(dados[2]);
-                        TimeSpan fim = TimeSpan.Parse(dados[3]);
-                        EstadoReserva estado = Enum.Parse<EstadoReserva>(dados[4]);
-                        int idCliente = int.Parse(dados[5]);
-                        int idEspaco = int.Parse(dados[6]);
-
-                        Utilizador? cliente = null;
-                        foreach (Utilizador u in utilizadores)
-                        {
-                            if (u.Identificacao == idCliente) cliente = u;
-                        }
-
-                        Espaco? espaco = null;
-                        foreach (Espaco e in espacos)
-                        {
-                            if (e.Identificacao == idEspaco) espaco = e;
-                        }
-
-                        if (cliente != null && espaco != null)
-                        {
-                            Reserva res = new Reserva(id, data, inicio, fim, cliente, espaco);
-                            res.Estado = estado;
-                            if (dados.Length > 7)
-                            {
-                                foreach (string par in dados[7].Split(',', StringSplitOptions.RemoveEmptyEntries))
-                                {
-                                    string[] m = par.Split(':');
-                                    res.Material[int.Parse(m[0])] = int.Parse(m[1]);
-                                }
-                            }
-                            reservas.Add(res);
-                        }
-                    }
-                }
-            }
+        private static T LerEstado<T>(string texto) where T : struct, Enum
+        {
+            Exigir(Enum.TryParse(texto, out T valor) && Enum.IsDefined(valor), "estado desconhecido");
+            return Enum.Parse<T>(texto);
         }
     }
 }
